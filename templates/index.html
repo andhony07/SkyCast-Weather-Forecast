@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkyCAst — Real-Time Weather Forecast</title>
+  <meta
+    name="description"
+    content="SkyCAst delivers clean, real-time weather forecasts for any city worldwide using the Open-Meteo API."
+  />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <div class="page-shell">
+    <!-- Header / Branding -->
+    <header class="site-header">
+      <a href="/" class="brand" aria-label="SkyCAst home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="22" cy="13" r="6" fill="#54A0FF" />
+            <path
+              d="M11.5 27H25.2C28.4 27 31 24.5 31 21.3C31 18.4 28.8 16 26 15.6C25.1 11.9 21.8 9.2 17.8 9.2C13.2 9.2 9.5 12.9 9.5 17.5C9.5 17.7 9.5 17.9 9.5 18.1C7 18.7 5.2 20.9 5.2 23.5C5.2 25.5 7.9 27 11.5 27Z"
+              fill="#FFFFFF"
+              stroke="#0F2140"
+              stroke-width="2"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">Sky<span class="brand-accent">CAst</span></span>
+          <span class="brand-tagline">Live Weather Forecast</span>
+        </span>
+      </a>
+    </header>
+
+    <main class="main-content">
+      <!-- Search Section -->
+      <section class="search-section" aria-label="City weather search">
+        <form id="search-form" class="search-form" novalidate>
+          <label for="city-input" class="visually-hidden">Search for a city</label>
+          <div class="search-bar">
+            <svg
+              class="search-icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="11" cy="11" r="7" />
+              <line x1="20" y1="20" x2="16.2" y2="16.2" />
+            </svg>
+            <input
+              type="text"
+              id="city-input"
+              name="city"
+              class="search-input"
+              placeholder="Search any city (e.g., Chennai, Coimbatore, Madurai)..."
+              autocomplete="off"
+              maxlength="100"
+              required
+            />
+            <button type="submit" id="search-button" class="search-button">
+              <span class="button-label">Search</span>
+            </button>
+          </div>
+        </form>
+
+        <div class="quick-cities" aria-label="Tamil Nadu district shortcuts">
+          <span class="quick-label">Try:</span>
+          <button type="button" class="city-chip" data-city="Chennai" aria-label="Search weather for Chennai">Chennai</button>
+          <button type="button" class="city-chip" data-city="Coimbatore" aria-label="Search weather for Coimbatore">Coimbatore</button>
+          <button type="button" class="city-chip" data-city="Madurai" aria-label="Search weather for Madurai">Madurai</button>
+          <button type="button" class="city-chip" data-city="Tiruchirappalli" aria-label="Search weather for Tiruchirappalli">Tiruchirappalli</button>
+          <button type="button" class="city-chip" data-city="Salem" aria-label="Search weather for Salem">Salem</button>
+          <button type="button" class="city-chip" data-city="Tirunelveli" aria-label="Search weather for Tirunelveli">Tirunelveli</button>
+          <button type="button" class="city-chip" data-city="Erode" aria-label="Search weather for Erode">Erode</button>
+          <button type="button" class="city-chip" data-city="Thanjavur" aria-label="Search weather for Thanjavur">Thanjavur</button>
+          <button type="button" class="city-chip" data-city="Vellore" aria-label="Search weather for Vellore">Vellore</button>
+          <button type="button" class="city-chip" data-city="Kanyakumari" aria-label="Search weather for Kanyakumari">Kanyakumari</button>
+        </div>
+      </section>
+
+      <!-- Loading Indicator -->
+      <section id="loading-state" class="status-panel loading-panel" role="status" aria-live="polite" hidden>
+        <div class="spinner" aria-hidden="true"></div>
+        <p class="status-text">Fetching live weather data...</p>
+      </section>
+
+      <!-- Error Alert -->
+      <section id="error-state" class="status-panel error-panel" role="alert" hidden>
+        <svg
+          class="error-icon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="10" />
+          <line x1="12" y1="8" x2="12" y2="12" />
+          <line x1="12" y1="16" x2="12.01" y2="16" />
+        </svg>
+        <div class="error-copy">
+          <h2 class="error-title">Unable to load weather</h2>
+          <p id="error-message" class="error-message"></p>
+        </div>
+      </section>
+
+      <!-- Empty State -->
+      <section id="empty-state" class="empty-state" aria-label="Welcome">
+        <div class="empty-illustration" aria-hidden="true">
+          <svg viewBox="0 0 120 88" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="78" cy="30" r="18" fill="#BAE0FF" />
+            <circle cx="78" cy="30" r="12" fill="#54A0FF" />
+            <path
+              d="M32 72H82C91.9 72 100 64.1 100 54.4C100 45.6 93.4 38.3 84.8 37.1C82.1 26.2 72.1 18 60.1 18C46.1 18 34.8 29.1 34.8 42.9C34.8 43.5 34.8 44.1 34.9 44.7C26.5 46.5 20 53.9 20 62.7C20 67.8 25.4 72 32 72Z"
+              fill="#FFFFFF"
+              stroke="#C9E0F7"
+              stroke-width="2.5"
+            />
+          </svg>
+        </div>
+        <h1 class="empty-title">Check the sky anywhere</h1>
+        <p class="empty-subtitle">
+          Enter a city name above to view real-time temperature, feels-like reading,
+          humidity, wind speed, and current conditions powered by Open-Meteo.
+        </p>
+      </section>
+
+      <!-- Weather Result Dashboard -->
+      <section id="weather-dashboard" class="weather-dashboard" aria-live="polite" hidden>
+        <article class="hero-card">
+          <div class="hero-top">
+            <div class="location-block">
+              <h1 id="location-name" class="location-name">—</h1>
+              <p id="location-meta" class="location-meta">—</p>
+            </div>
+            <p class="updated-pill">
+              <span class="updated-dot" aria-hidden="true"></span>
+              <span id="updated-time">Updated —</span>
+            </p>
+          </div>
+
+          <div class="hero-main">
+            <div class="temp-group">
+              <span id="temperature-value" class="temperature-value">--</span>
+              <span class="temperature-unit">°C</span>
+            </div>
+
+            <div class="condition-block">
+              <div id="weather-icon" class="weather-icon-wrap" aria-hidden="true"></div>
+              <span id="condition-label" class="condition-label">—</span>
+            </div>
+          </div>
+        </article>
+
+        <div class="details-grid" aria-label="Current weather metrics">
+          <article class="detail-card">
+            <div class="detail-header">
+              <span class="detail-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z" />
+                </svg>
+              </span>
+              <span class="detail-label">Feels Like</span>
+            </div>
+            <p id="feels-like-value" class="detail-value">—</p>
+            <p class="detail-hint">Apparent temperature</p>
+          </article>
+
+          <article class="detail-card">
+            <div class="detail-header">
+              <span class="detail-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
+                </svg>
+              </span>
+              <span class="detail-label">Humidity</span>
+            </div>
+            <p id="humidity-value" class="detail-value">—</p>
+            <p class="detail-hint">Relative humidity</p>
+          </article>
+
+          <article class="detail-card">
+            <div class="detail-header">
+              <span class="detail-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2" />
+                </svg>
+              </span>
+              <span class="detail-label">Wind Speed</span>
+            </div>
+            <p id="wind-speed-value" class="detail-value">—</p>
+            <p class="detail-hint">At 10 m height</p>
+          </article>
+
+          <article class="detail-card">
+            <div class="detail-header">
+              <span class="detail-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                  <circle cx="12" cy="10" r="3" />
+                </svg>
+              </span>
+              <span class="detail-label">Coordinates</span>
+            </div>
+            <p id="coordinates-value" class="detail-value detail-value-sm">—</p>
+            <p id="timezone-hint" class="detail-hint">Local observation</p>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+      <p>
+        <strong>SkyCAst</strong> · Weather data provided by
+        <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>
+      </p>
+    </footer>
+  </div>
+
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
