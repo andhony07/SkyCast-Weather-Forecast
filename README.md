@@ -1,105 +1,98 @@
-# SkyCAst – Weather Forecast Application
+SkyCast – Weather Forecast Application
 
-A responsive, real-time weather forecast web application built with **Python Flask**, **JavaScript**, and the **Open-Meteo API**. SkyCAst allows users to search for cities worldwide and view current weather conditions through a clean, responsive dashboard.
+🌐 Live demo: https://skycast-sky.duckdns.org
 
-Designed for local development and cloud deployment, the application can be hosted on **AWS EC2 using Ubuntu, Gunicorn, and Nginx**.
+A responsive, real-time weather forecast web application built with Python Flask, JavaScript, and the Open-Meteo API. SkyCast lets users search for cities worldwide and view current conditions in a clean, responsive dashboard.
 
----
+The application is deployed on AWS EC2 (Ubuntu) using Gunicorn and Nginx, with a DuckDNS hostname and a Let's Encrypt HTTPS certificate.
 
-## Table of Contents
+Screenshots
+Home & city search	Loading state
+Home page with city search	Fetching live weather data
+Live weather result over HTTPS
+Weather result on the live HTTPS site
+AWS EC2 instance	IAM role and S3 policy
+EC2 instance running with IAM role	IAM role and inline S3 backup policy
+Private S3 backup bucket
+S3 backup bucket in ap-south-1
+Table of Contents
+Project Overview
+Features
+Technology Stack
+Application Architecture
+Project Structure
+Weather API Integration
+Local Installation
+Running the Application
+API Endpoints
+AWS Deployment (EC2, Nginx, HTTPS)
+AWS S3 – Private Project Backup
+Security Best Practices
+Troubleshooting
+Future Improvements
+Attribution
+Project Overview
 
-1. [Project Overview](#project-overview)
-2. [Features](#features)
-3. [Technology Stack](#technology-stack)
-4. [Application Architecture](#application-architecture)
-5. [Project Structure](#project-structure)
-6. [Weather API Integration](#weather-api-integration)
-7. [Local Installation](#local-installation)
-8. [Running the Application](#running-the-application)
-9. [API Endpoints](#api-endpoints)
-10. [AWS EC2 Deployment](#aws-ec2-deployment)
-11. [Security Best Practices](#security-best-practices)
-12. [Troubleshooting](#troubleshooting)
-13. [Future Improvements](#future-improvements)
-14. [Attribution](#attribution)
-
----
-
-## Project Overview
-
-SkyCAst provides users with current weather information for cities around the world without requiring an API key.
+SkyCast provides current weather information for cities around the world without requiring an API key.
 
 The application follows a simple client-server architecture:
 
-1. The user enters a city name in the web interface.
-2. JavaScript sends a request to the Flask backend.
-3. Flask validates the input and queries the Open-Meteo Geocoding API.
-4. The geographical coordinates are used to request weather information from the Open-Meteo Forecast API.
-5. The backend processes the response and maps WMO weather codes to readable descriptions.
-6. The frontend displays the weather information in an interactive dashboard.
+The user enters a city name in the web interface.
+JavaScript sends a request to the Flask backend.
+Flask validates the input and queries the Open-Meteo Geocoding API.
+The coordinates are used to request current conditions from the Open-Meteo Forecast API.
+The backend maps WMO weather codes to readable descriptions.
+The frontend displays the results in an interactive dashboard.
 
 The application includes input validation, request timeouts, error handling, and a health-check endpoint.
 
-## Features
+Features
+Weather Information
+Search for cities worldwide.
+Current temperature in Celsius.
+Feels-like temperature.
+Relative humidity.
+Wind speed in km/h.
+Weather conditions from WMO weather codes.
+City, region, and country information.
+Geographical coordinates and local observation time.
+User Interface
+Responsive design for desktop, tablet, and mobile.
+Sky-blue, navy, and white visual theme.
+Matching day and night SVG weather icons.
+Quick-search shortcuts for selected Tamil Nadu cities.
+Loading indicators and user-friendly error messages.
+Clean initial state before the first search.
+Reliability
+Input validation and sanitization.
+API request timeout handling.
+Graceful handling of unknown cities and API failures.
+Dedicated health-check endpoint.
+Production deployment with Gunicorn and Nginx over HTTPS.
+Technology Stack
+Component	Technology
+Backend	Python 3, Flask
+Frontend	HTML5, CSS3, JavaScript
+Weather Data	Open-Meteo Forecast API
+Geocoding	Open-Meteo Geocoding API
+HTTP Requests	Python Requests
+Production Server	Gunicorn
+Web Server	Nginx (reverse proxy)
+HTTPS	Let's Encrypt via Certbot
+Hostname	DuckDNS (skycast-sky.duckdns.org)
+Cloud Platform	Amazon Web Services (AWS)
+Cloud Compute	Amazon EC2 (Ubuntu, t3.micro)
+Cloud Storage	Amazon S3 (private backup)
+Version Control	Git and GitHub
 
-### Weather Information
+No database or frontend framework is required.
 
-- Search for cities worldwide.
-- Display current temperature in Celsius.
-- Display feels-like temperature.
-- Show relative humidity.
-- Display wind speed in km/h.
-- Identify weather conditions using WMO weather codes.
-- Display city, region, and country information.
-- Show geographical coordinates and local observation time.
-
-### User Interface
-
-- Responsive design for desktop, tablet, and mobile devices.
-- Sky-blue, navy, and white visual theme.
-- Matching day and night SVG weather icons.
-- Interactive city search.
-- Quick-search shortcuts for selected Tamil Nadu cities.
-- Loading indicators and user-friendly error messages.
-- Clean initial state before a weather search.
-
-### Reliability
-
-- Input validation and sanitization.
-- API request timeout handling.
-- Graceful handling of unavailable cities and API failures.
-- Dedicated health-check endpoint.
-- Production deployment support through Gunicorn and Nginx.
-
----
-
-## Technology Stack
-
-| Component         | Technology                          |
-| ----------------- | ----------------------------------- |
-| Backend           | Python 3, Flask                     |
-| Frontend          | HTML5, CSS3, JavaScript             |
-| Weather Data      | Open-Meteo API                      |
-| Geocoding         | Open-Meteo Geocoding API            |
-| HTTP Requests     | Python Requests                     |
-| Production Server | Gunicorn                            |
-| Web Server        | Nginx                               |
-| Cloud Platform    | Amazon Web Services (AWS)           |
-| Cloud Compute     | Amazon EC2                          |
-| Cloud Storage     | Amazon S3 (optional private backup) |
-| Version Control   | Git and GitHub                      |
-
-No database or additional frontend framework is required.
-
----
-
-## Application Architecture
-
-```text
+Application Architecture
+text
              USER
                |
                v
-       Web Browser
+       Web Browser (HTTPS)
        HTML / CSS / JS
                |
                v
@@ -123,16 +116,16 @@ No database or additional frontend framework is required.
                |
                v
        Weather Dashboard
-```
-
-### Production Deployment Architecture
-
-```text
+Production Deployment Architecture
+text
           Internet
               |
               v
-       AWS EC2 Instance
-           Ubuntu
+   DuckDNS hostname + Let's Encrypt TLS
+   skycast-sky.duckdns.org
+              |
+              v
+     AWS EC2 Instance (Ubuntu)
               |
               v
            Nginx
@@ -147,14 +140,11 @@ No database or additional frontend framework is required.
               |
               v
          Open-Meteo API
-```
 
----
-
-## Project Structure
-
-```text
-SkyCAst/
+   Separate path:  EC2 ──IAM role──▶ Private S3 bucket (ZIP backup)
+Project Structure
+text
+SkyCast/
 │
 ├── app.py
 ├── requirements.txt
@@ -164,288 +154,193 @@ SkyCAst/
 ├── templates/
 │   └── index.html
 │
-└── static/
-    ├── style.css
-    └── script.js
-```
+├── static/
+│   ├── style.css
+│   └── script.js
+│
+└── docs/
+    └── screenshots/
+File	Description
+app.py	Flask application, API integration, validation, and backend routes
+requirements.txt	Python dependencies
+README.md	Project documentation and deployment instructions
+.gitignore	Excludes virtual environments, caches, and sensitive files
+templates/index.html	Main application interface
+static/style.css	Responsive styling and visual design
+static/script.js	Frontend interactions, API requests, and weather icons
+docs/screenshots/	Screenshots used in this README
+Weather API Integration
 
-| File                   | Description                                                        |
-| ---------------------- | ------------------------------------------------------------------ |
-| `app.py`               | Flask application, API integration, validation, and backend routes |
-| `requirements.txt`     | Python dependencies                                                |
-| `README.md`            | Project documentation and deployment instructions                  |
-| `.gitignore`           | Excludes virtual environments, caches, and sensitive files         |
-| `templates/index.html` | Main application interface                                         |
-| `static/style.css`     | Responsive styling and visual design                               |
-| `static/script.js`     | Frontend interactions, API requests, and weather icons             |
+SkyCast uses two Open-Meteo services.
 
----
-
-## Weather API Integration
-
-SkyCAst uses two Open-Meteo services.
-
-### 1. Geocoding API
+1. Geocoding API
 
 Endpoint:
 
-```text
+text
 https://geocoding-api.open-meteo.com/v1/search
-```
 
 Example parameters:
 
-```text
+text
 ?name=London&count=1&language=en&format=json
-```
 
-Purpose:
+Purpose: converts a city name into latitude, longitude, region, and country.
 
-- Accepts a city name.
-- Finds matching geographical locations.
-- Returns latitude, longitude, region, and country information.
-
-### 2. Forecast API
+2. Forecast API
 
 Endpoint:
 
-```text
+text
 https://api.open-meteo.com/v1/forecast
-```
 
 Example parameters:
 
-```text
+text
 ?latitude=51.5072
 &longitude=-0.1276
 &current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,wind_speed_10m
 &wind_speed_unit=kmh
 &timezone=auto
-```
 
-Purpose:
+Purpose: returns current temperature, humidity, apparent temperature, wind speed, weather codes, and the local observation time for the selected location.
 
-- Retrieves current weather conditions.
-- Returns temperature, humidity, apparent temperature, wind speed, and weather codes.
-- Provides local observation time using the selected location's timezone.
+API key: Open-Meteo does not require an API key for its standard non-commercial usage. Its terms and usage limits still apply.
 
-**API key:** Open-Meteo does not require an API key for its standard non-commercial API usage. Its applicable terms and usage limits still apply.
+Official documentation: Open-Meteo API Documentation
 
-Official documentation: [Open-Meteo API Documentation](https://open-meteo.com/en/docs)
+Local Installation
+Prerequisites
+Python 3
+Git
+A modern web browser
+Internet connection
+Windows (PowerShell)
+powershell
+# 1. Navigate to the project directory
+cd path\to\SkyCast
 
----
-
-## Local Installation
-
-### Prerequisites
-
-Install the following before running the application:
-
-- Python 3
-- Git
-- A modern web browser
-- Internet connection
-
-### Windows (PowerShell)
-
-**Step 1: Navigate to the project directory**
-
-```powershell
-cd E:\Projects\SyCast
-```
-
-**Step 2: Create a virtual environment**
-
-```powershell
+# 2. Create a virtual environment
 python -m venv venv
-```
 
-**Step 3: Install dependencies**
-
-```powershell
+# 3. Install dependencies
 .\venv\Scripts\python.exe -m pip install -r requirements.txt
-```
 
-If Windows Application Control blocks direct execution of `pip.exe`, use `python -m pip` as shown above. Do not disable Windows security policies.
+If Windows Application Control blocks direct execution of pip.exe, use python -m pip as shown above. Do not disable Windows security policies.
 
-### Linux / macOS
-
-```bash
-cd SkyCAst
+Linux / macOS
+bash
+cd SkyCast
 
 python3 -m venv venv
-
 source venv/bin/activate
 
 python -m pip install --upgrade pip
-
 python -m pip install -r requirements.txt
-```
 
-**Note:** Gunicorn is a Unix-based production server. It is conditionally installed on non-Windows platforms through the platform marker in `requirements.txt`.
+Note: Gunicorn is a Unix-based production server. It is installed only on non-Windows platforms through the platform marker in requirements.txt.
 
----
-
-## Running the Application
-
-### Windows
-
-```powershell
+Running the Application
+Windows
+powershell
 .\venv\Scripts\python.exe app.py
-```
-
-### Linux / macOS
-
-```bash
+Linux / macOS
+bash
 source venv/bin/activate
 python app.py
-```
 
-Open the following address in your browser:
+Then open:
 
-```text
+text
 http://127.0.0.1:5000
-```
+Optional Environment Variables
+Variable	Default	Description
+PORT	5000	Local application port
+FLASK_DEBUG	0	Enables or disables Flask debug mode
 
-### Optional Environment Variables
+Keep debug mode disabled in production.
 
-| Variable      | Default | Description                          |
-| ------------- | ------- | ------------------------------------ |
-| `PORT`        | `5000`  | Local application port               |
-| `FLASK_DEBUG` | `0`     | Enables or disables Flask debug mode |
-
-Debug mode should remain disabled in production.
-
----
-
-## API Endpoints
-
-| Method | Endpoint       | Description                                        |
-| ------ | -------------- | -------------------------------------------------- |
-| GET    | `/`            | Loads the weather application                      |
-| GET    | `/api/weather` | Retrieves weather information for a requested city |
-| GET    | `/health`      | Checks application availability                    |
-
-### Health Check
-
-Request:
-
-```http
+API Endpoints
+Method	Endpoint	Description
+GET	/	Loads the weather application
+GET	/api/weather	Retrieves weather information for a requested city
+GET	/health	Checks application availability
+Health Check
+http
 GET /health
-```
 
-Expected response:
+Expected response (HTTP 200):
 
-```json
+json
 {
   "status": "ok",
-  "service": "SkyCAst"
+  "service": "SkyCast"
 }
-```
 
-A successful health check returns HTTP `200`.
+Live check:
 
----
+bash
+curl -I https://skycast-sky.duckdns.org
+AWS Deployment (EC2, Nginx, HTTPS)
 
-## AWS EC2 Deployment
+SkyCast runs on an Ubuntu EC2 instance behind Nginx, with Gunicorn serving the Flask app locally and Let's Encrypt providing HTTPS for the DuckDNS hostname.
 
-SkyCAst can be deployed on an Ubuntu EC2 instance using Gunicorn and Nginx.
+Step 1: Launch an EC2 Instance
+Open the AWS EC2 Console (Mumbai, ap-south-1).
+Select Launch Instance.
+Choose Ubuntu Server.
+Select an instance type (this project uses t3.micro).
+Create or select an SSH key pair.
+Configure the security group (Step 2).
+Launch the instance.
 
-### Step 1: Launch an EC2 Instance
+Keep the private .pem key outside the project directory and never commit it to GitHub.
 
-1. Open the [AWS EC2 Console](https://console.aws.amazon.com/ec2/home?region=ap-south-1).
-2. Select **Launch Instance**.
-3. Choose Ubuntu Server as the operating system.
-4. Select an instance type suitable for the application and your budget.
-5. Create or select an SSH key pair.
-6. Configure the security group.
-7. Launch the instance.
+Step 2: Configure the Security Group
+Type	Port	Source	Purpose
+SSH	22	My IP	Secure remote administration
+HTTP	80	0.0.0.0/0	Public access and redirects
+HTTPS	443	0.0.0.0/0	Secure public access
 
-Keep the private `.pem` key outside the project directory and never upload it to GitHub.
+Do not expose Gunicorn's port 8000 publicly.
 
-### Step 2: Configure the Security Group
-
-Configure inbound rules as follows:
-
-| Type  | Port | Source      | Purpose                      |
-| ----- | ---: | ----------- | ---------------------------- |
-| SSH   |   22 | My IP       | Secure remote administration |
-| HTTP  |   80 | `0.0.0.0/0` | Public web access            |
-| HTTPS |  443 | `0.0.0.0/0` | Secure web access            |
-
-Do not expose Gunicorn's port `8000` publicly.
-
-### Step 3: Connect to the EC2 Instance
-
-From a terminal with your SSH key:
-
-```bash
+Step 3: Connect to the EC2 Instance
+bash
 chmod 400 your-key.pem
-
 ssh -i your-key.pem ubuntu@YOUR_EC2_PUBLIC_IP
-```
-
-Replace the placeholders with your actual key filename and EC2 public IP.
-
-### Step 4: Install Required Packages
-
-```bash
+Step 4: Install Required Packages
+bash
 sudo apt update
-
 sudo apt install -y python3 python3-venv python3-pip nginx git
-```
-
-### Step 5: Clone the Repository
-
-```bash
+Step 5: Clone the Repository
+bash
 cd /var/www
-
-sudo git clone YOUR_GITHUB_REPOSITORY_URL skycast
-
+sudo git clone https://github.com/andhony07/SkyCast-Weather-Forecast.git skycast
 sudo chown -R ubuntu:www-data /var/www/skycast
-
 cd /var/www/skycast
-```
-
-### Step 6: Install Python Dependencies
-
-```bash
+Step 6: Install Python Dependencies
+bash
 python3 -m venv venv
-
 source venv/bin/activate
-
 python -m pip install --upgrade pip
-
 python -m pip install -r requirements.txt
-```
-
-### Step 7: Test Gunicorn
-
-```bash
+Step 7: Test Gunicorn
+bash
 gunicorn --workers 2 --bind 127.0.0.1:8000 app:app
-```
 
-In another SSH session, test:
+In another SSH session:
 
-```bash
+bash
 curl http://127.0.0.1:8000/health
-```
 
-Stop the foreground Gunicorn process after testing with `Ctrl+C`.
+Stop the foreground process with Ctrl+C after testing.
 
-### Step 8: Configure systemd
-
-Create the service file:
-
-```bash
+Step 8: Run Gunicorn with systemd
+bash
 sudo nano /etc/systemd/system/skycast.service
-```
-
-Add:
-
-```ini
+ini
 [Unit]
-Description=SkyCAst Weather Forecast Application
+Description=SkyCast Weather Forecast Application
 After=network.target
 
 [Service]
@@ -460,32 +355,23 @@ RestartSec=5
 
 [Install]
 WantedBy=multi-user.target
-```
-
-Save the file and run:
-
-```bash
+bash
 sudo systemctl daemon-reload
-
 sudo systemctl enable --now skycast
-
 sudo systemctl status skycast
-```
+Step 9: Point a Hostname at the Instance (DuckDNS)
+Register a subdomain at DuckDNS, for example skycast-sky.
+Set its IP to your EC2 public IPv4 address.
 
-### Step 9: Configure Nginx
+The hostname used by this project is skycast-sky.duckdns.org.
 
-Create the configuration:
-
-```bash
+Step 10: Configure Nginx
+bash
 sudo nano /etc/nginx/sites-available/skycast
-```
-
-Add:
-
-```nginx
+nginx
 server {
     listen 80;
-    server_name _;
+    server_name skycast-sky.duckdns.org;
 
     location / {
         proxy_pass http://127.0.0.1:8000;
@@ -498,128 +384,119 @@ server {
         proxy_read_timeout 30;
     }
 }
-```
 
-Enable the configuration:
+Important: server_name must match your real hostname. A generic value such as _ prevents Certbot from automatically installing the certificate (see Troubleshooting).
 
-```bash
+Enable the site and reload:
+
+bash
 sudo ln -s /etc/nginx/sites-available/skycast /etc/nginx/sites-enabled/skycast
-
 sudo rm -f /etc/nginx/sites-enabled/default
-
 sudo nginx -t
-
 sudo systemctl restart nginx
-```
 
-### Step 10: Access the Deployed Application
+Verify over HTTP first: http://skycast-sky.duckdns.org
 
-Open the following URL:
+Step 11: Enable HTTPS with Let's Encrypt
+bash
+sudo apt install -y certbot python3-certbot-nginx
+sudo certbot --nginx -d skycast-sky.duckdns.org
 
-```text
-http://YOUR_EC2_PUBLIC_IP
-```
+Choose the redirect option when prompted so HTTP traffic is sent to HTTPS.
 
-Replace the placeholder with the public IPv4 address displayed in your EC2 instance details.
+Test renewal (dry run, does not renew the live certificate):
 
-The SkyCAst application should now be accessible through the internet.
+bash
+sudo certbot renew --dry-run
 
-For production HTTPS, configure a domain name and TLS certificate using Certbot / Let's Encrypt or an appropriate AWS load-balancing solution.
+Verify HTTPS:
 
----
+bash
+curl -I https://skycast-sky.duckdns.org
+# HTTP/1.1 200 OK
 
-## AWS S3 – Private Project Backup
+Live site: https://skycast-sky.duckdns.org
 
-Amazon S3 can be used to store project backups and deployment files separately from the EC2 hosting environment.
+AWS S3 – Private Project Backup
+
+Amazon S3 stores a private backup of the project files, separate from the EC2 server. S3 does not host the live website.
 
 Recommended configuration:
 
-- Use a General Purpose S3 bucket.
-- Select the Mumbai region (`ap-south-1`) if appropriate.
-- Keep Block All Public Access enabled.
-- Disable ACLs and use bucket-owner-enforced ownership.
-- Enable server-side encryption.
-- Grant access through an EC2 IAM role with least-privilege permissions.
-- Avoid storing AWS access keys directly in application code.
+General Purpose bucket in ap-south-1 (Mumbai).
+Block Public Access enabled.
+ACLs disabled (bucket-owner-enforced ownership).
+Server-side encryption enabled (SSE-S3 or SSE-KMS).
+Access granted to the EC2 instance through an IAM role with least-privilege permissions.
+No AWS access keys stored in application code or on the server.
 
-AWS S3 Console: [Open Amazon S3](https://s3.console.aws.amazon.com/s3/home?region=ap-south-1)
+Upload a backup from the EC2 instance (uses the attached IAM role):
 
-S3 is used here for private storage and backups, not as the primary application server.
+bash
+aws s3 cp skycast-backup.zip s3://YOUR_BUCKET_NAME/backups/ --sse AES256
 
----
+Verify the object:
 
-## Security Best Practices
+bash
+aws s3api head-object --bucket YOUR_BUCKET_NAME --key backups/skycast-backup.zip
 
-Security is important when deploying applications to cloud infrastructure.
+The IAM policy used for this project is shown in the screenshots above. It allows listing the bucket and reading or writing objects in the backup bucket only.
 
-- Never commit AWS credentials, access keys, passwords, or private SSH keys to GitHub.
-- Keep `.env`, `*.pem`, `*.key`, and local credential directories out of version control.
-- Use IAM roles instead of hardcoded AWS credentials.
-- Apply least-privilege IAM permissions.
-- Restrict SSH access to your own IP address.
-- Do not expose Flask's development server or Gunicorn directly to the public internet.
-- Keep Flask debug mode disabled in production.
-- Use Nginx as a reverse proxy.
-- Enable HTTPS for production deployments.
-- Validate user input before sending requests to external APIs.
-- Handle external API failures and timeouts without exposing internal stack traces.
-- Keep Python packages and Ubuntu security updates current.
+AWS S3 Console: Open Amazon S3
 
----
+Security Best Practices
+Never commit AWS credentials, access keys, passwords, or private SSH keys to GitHub.
+Keep .env, *.pem, *.key, and credential files out of version control.
+Use IAM roles instead of hardcoded AWS credentials.
+Apply least-privilege IAM permissions.
+Restrict SSH access to your own IP address.
+Do not expose Flask's development server or Gunicorn directly to the internet.
+Keep Flask debug mode disabled in production.
+Use Nginx as a reverse proxy and HTTPS for all public traffic.
+Validate user input before sending requests to external APIs.
+Handle API failures and timeouts without exposing stack traces.
+Keep Python packages and Ubuntu security updates current.
+Review the repository for secrets before every push. Filename-based exclusion is not a complete secret scan.
+Troubleshooting
+Problem	Possible Solution
+Application does not start	Verify Python dependencies and the virtual environment
+City not found	Check the spelling or try a nearby recognised location
+Weather data unavailable	Check internet connectivity and Open-Meteo service status
+Site not reachable	Check the instance state, public IP, DuckDNS record, Nginx status, security group
+Certbot cannot install cert	Set server_name in the active Nginx block to your hostname, then rerun Certbot
+Gunicorn service fails	Run sudo journalctl -u skycast -n 50 --no-pager
+Nginx configuration error	Run sudo nginx -t
+Port 80/443 inaccessible	Verify the EC2 security group's HTTP and HTTPS inbound rules
+S3 head-object access denied	Check the IAM policy includes s3:GetObject for the backup bucket
 
-## Troubleshooting
+Useful commands:
 
-| Problem                    | Possible Solution                                                     |
-| -------------------------- | --------------------------------------------------------------------- |
-| Application does not start | Verify Python dependencies and the virtual environment                |
-| City not found             | Check the city spelling or try a nearby recognized location           |
-| Weather data unavailable   | Check internet connectivity and Open-Meteo service availability       |
-| EC2 website not accessible | Check the instance state, public IP, Nginx status, and security group |
-| Gunicorn service fails     | Run `sudo journalctl -u skycast -n 50 --no-pager`                     |
-| Nginx configuration error  | Run `sudo nginx -t`                                                   |
-| Port 80 inaccessible       | Verify the EC2 security group's HTTP inbound rule                     |
-
-Useful service commands:
-
-```bash
+bash
 sudo systemctl status skycast
-
 sudo systemctl status nginx
-
 sudo journalctl -u skycast -f
-
 sudo nginx -t
-```
+sudo certbot certificates
+Future Improvements
+Extended hourly and seven-day forecasts.
+Weather charts and historical trends.
+Automatic location detection with user permission.
+Celsius / Fahrenheit switching.
+Weather alerts and severe-weather notifications.
+Improved accessibility and localisation.
+Automated backups to S3 on a schedule, with a tested restore procedure.
+Application logging, monitoring, and alerts for service failures.
+Automated deployment using GitHub Actions.
+Automated tests for routes and weather-data handling.
+Attribution
 
----
+Weather information is provided by Open-Meteo.
 
-## Future Improvements
+Open-Meteo weather data is licensed under CC BY 4.0. See the official Open-Meteo Terms for applicable usage conditions and attribution requirements.
 
-Potential enhancements include:
+Author and Repository
 
-- Extended hourly and seven-day weather forecasts.
-- Weather charts and historical trends.
-- Automatic location detection with user permission.
-- Temperature unit switching between Celsius and Fahrenheit.
-- Weather alerts and severe-weather notifications.
-- Improved accessibility and localization.
-- Domain name integration and HTTPS configuration.
-- Automated deployment using GitHub Actions.
-
----
-
-## Attribution
-
-Weather information is provided by [Open-Meteo](https://open-meteo.com/).
-
-Open-Meteo weather data is licensed under **CC BY 4.0**. Refer to the official [Open-Meteo Terms](https://open-meteo.com/en/terms) for applicable usage conditions and attribution requirements.
-
----
-
-## Author and Repository
-
-**Project:** SkyCAst – Weather Forecast Application
-
-**GitHub Repository:** https://github.com/andhony07/SkyCast-Weather-Forecast
-
-**Developed using:** Python, Flask, JavaScript, Open-Meteo, and AWS.
+Project: SkyCast – Weather Forecast Application
+Live demo: https://skycast-sky.duckdns.org
+GitHub repository: https://github.com/andhony07/SkyCast-Weather-Forecast
+Built with: Python, Flask, JavaScript, Open-Meteo, and AWS.
